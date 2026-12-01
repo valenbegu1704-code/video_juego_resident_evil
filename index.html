@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BIOHAZARD 2.5D: OPERACIÓN MAX — Pixel Survival</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="cabinet">
+    <header class="top-bar">
+      <div class="brand">
+        <span class="bio-icon">☣</span>
+        <div>
+          <h1>BIOHAZARD 2.5D: OPERACIÓN MAX</h1>
+          <p class="subtitle">MISIÓN 2.5D: MUESTRAS EN TÚNELES, TRÁFICO Y JEFE DEL MARTILLO</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="btn-sound" class="retro-btn">🔊 AUDIO: ON</button>
+        <button id="btn-crt" class="retro-btn">📺 CRT: ON</button>
+        <button id="btn-pause" class="retro-btn">⏸ PAUSA</button>
+      </div>
+    </header>
+
+    <main class="screen-frame">
+      <div class="hud">
+        <div class="hud-panel">
+          <div class="hud-label">ESTADO VITAL</div>
+          <div class="ecg-row">
+            <canvas id="ecg-canvas" width="110" height="30"></canvas>
+            <span id="hud-status" class="status-fine">FINE</span>
+          </div>
+          <div class="hp-bar-wrap">
+            <div id="hp-bar" class="hp-bar"></div>
+          </div>
+          <div class="armor-row">
+            <span>TRAJE: <strong id="hud-suit">NV.1 TÁCTICO</strong></span>
+          </div>
+        </div>
+
+        <div class="hud-panel">
+          <div class="hud-label">ARMAMENTO</div>
+          <div id="hud-weapon" class="weapon-name">PISTOLA 9MM</div>
+          <div class="weapon-stats">
+            <span>MUNICIÓN: <strong id="hud-ammo">∞</strong></span>
+            <span>DAÑO: <strong id="hud-dmg">1x</strong></span>
+          </div>
+        </div>
+
+        <div class="hud-panel">
+          <div class="hud-label">K-9 MAX &amp; ZONA</div>
+          <div id="hud-max-state" class="max-state">🐾 PATRULLANDO</div>
+          <div class="radar-row">
+            <span>PREMIOS: <strong id="hud-prizes">0/0</strong></span>
+            <span id="hud-zone" class="zone-tag">SUPERFICIE</span>
+          </div>
+        </div>
+
+        <div class="hud-panel">
+          <div class="hud-label">ANTÍDOTO &amp; MISIÓN</div>
+          <div id="hud-samples" class="samples-name">MUESTRAS: 0/4</div>
+          <div class="mission-stats">
+            <span>ZOMBIS: <strong id="hud-kills">0</strong></span>
+            <span>PUNTOS: <strong id="hud-score">00000</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="canvas-wrap" id="canvas-wrap">
+        <canvas id="game-canvas" width="960" height="540"></canvas>
+        <div id="prompt-banner" class="prompt-banner"></div>
+        <div class="crt-overlay" id="crt-overlay"></div>
+
+        <!-- Title Screen -->
+        <div class="overlay active" id="overlay-start">
+          <div class="overlay-card">
+            <div class="badge">PROTOCOLO DE EMERGENCIA 2.5D // PIXEL ART RETRO</div>
+            <h2>BIOHAZARD 2.5D: OPERACIÓN MAX</h2>
+            <p class="story-text">
+              Recorre la ciudad en perspectiva <strong>2.5D</strong> junto a tu perro <strong>Max</strong>. Muévete por los carriles de la calle esquivando <strong>carros en movimiento</strong>, baja a los <strong>túneles subterráneos</strong> para recoger las <strong>4 muestras del antídoto</strong> y derrota al <strong>Zombi Jefe lanzador de martillos</strong>.
+            </p>
+            <div class="controls-grid">
+              <div class="ctrl-item"><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <span>Moverse en 2.5D</span></div>
+              <div class="ctrl-item"><kbd>ESPACIO</kbd> <span>Saltar</span></div>
+              <div class="ctrl-item"><kbd>CLIC IZQ.</kbd> <span>Apuntar y disparar</span></div>
+              <div class="ctrl-item"><kbd>E</kbd> <span>Entrar / Salir de túnel subterráneo</span></div>
+              <div class="ctrl-item"><kbd>P</kbd> <span>Pausa</span></div>
+            </div>
+            <div class="tip-box">
+              🔨 <strong>Alerta final:</strong> Reúne las 4 muestras en los túneles y prepárate: el Jefe Zombi final lanza martillos giratorios. ¡Esquívalos cambiando de carril o saltando!
+            </div>
+            <button id="btn-start" class="primary-btn">INICIAR MISIÓN 2.5D</button>
+          </div>
+        </div>
+
+        <!-- Pause -->
+        <div class="overlay" id="overlay-pause">
+          <div class="overlay-card compact">
+            <h2>MISIÓN EN PAUSA</h2>
+            <p>Usa las flechas direccionales para desplazarte en 2.5D, Espacio para saltar y clic izquierdo para atacar.</p>
+            <div class="btn-row">
+              <button id="btn-resume" class="primary-btn">CONTINUAR</button>
+              <button id="btn-restart-pause" class="retro-btn">REINICIAR</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Level / World Transition -->
+        <div class="overlay" id="overlay-level">
+          <div class="overlay-card compact">
+            <div class="badge green">SECTOR DESPEJADO</div>
+            <h2 id="level-clear-title">¡MUNDO COMPLETADO!</h2>
+            <p id="level-clear-desc">Avanzas hacia el siguiente distrito con nueva ambientación.</p>
+            <button id="btn-next-level" class="primary-btn">SIGUIENTE MUNDO ▶</button>
+          </div>
+        </div>
+
+        <!-- Game Over -->
+        <div class="overlay" id="overlay-gameover">
+          <div class="overlay-card compact danger">
+            <div class="badge red">HAS MUERTO</div>
+            <h2>FIN DE LA TRANSMISIÓN</h2>
+            <p id="gameover-stats">Zombis eliminados: 0 | Puntuación: 0</p>
+            <button id="btn-retry" class="primary-btn">REINTENTAR MISIÓN</button>
+          </div>
+        </div>
+
+        <!-- Victory -->
+        <div class="overlay" id="overlay-victory">
+          <div class="overlay-card">
+            <div class="badge green">ANTÍDOTO COMPLETO SINTETIZADO // PLANETA SALVADO</div>
+            <h2>¡MISIÓN CUMPLIDA!</h2>
+            <p class="story-text">
+              Reuniste todas las muestras en los túneles, destruiste al Zombi Jefe del Martillo y sintetizaste el <strong>Antídoto Completo</strong> junto a <strong>Max</strong>. ¡El planeta está a salvo!
+            </p>
+            <p id="victory-stats" class="victory-score"></p>
+            <button id="btn-play-again" class="primary-btn">JUGAR DE NUEVO</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="bottom-bar">
+      <span>CONTROLES: <strong>FLECHAS</strong> = MOVER 2.5D &nbsp;|&nbsp; <strong>ESPACIO</strong> = SALTAR &nbsp;|&nbsp; <strong>CLIC IZQ.</strong> = ATACAR &nbsp;|&nbsp; <strong>E</strong> = TÚNEL</span>
+      <span>PIXEL ART 2.5D RETRO &bull; MÚSICA DE FONDO ACTIVA</span>
+    </footer>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
